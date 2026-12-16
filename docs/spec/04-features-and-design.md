@@ -142,6 +142,8 @@ The primary button has five mutually exclusive states, driven entirely by `viewe
 
 **Request dialog:** pet name in the title, a textarea with a live character counter (20–1000), a mono line stating exactly what the guardian will see (`Your name, city and this message`), `Cancel` / `Send request`.
 
+**More {species} like {name} (US-209):** below the main grid, separated by a hairline, an `h2` "More dogs like Nala" with a mono `See all dogs ›` link on the right (→ `/pets` with `species` set, page 1). Up to 4 `PetCard`s from `GET /pets/:petId/similar`, 2 columns below `lg` and 4 from `lg`. The section loads independently of the pet (the loader prefetches it without awaiting): while loading it shows the heading and 4 `PetCardSkeleton`s at the final size; on error, a compact `ErrorState` with retry inside the section; with no results the section is omitted entirely, heading included (a deliberate exception to the usual empty state, since the section is optional). Below `lg` the page's bottom padding keeps the last row clear of the sticky action bar.
+
 **Loading:** full page skeleton mirroring the two-column layout — a grey block at the gallery's aspect ratio, seven hairline record rows. **Error 404:** dedicated "This pet isn't available" page with `Browse pets`. **Error other:** page-level `ErrorState` with retry.
 
 ### B.4 `/login` and `/register`

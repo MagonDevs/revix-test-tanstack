@@ -46,13 +46,18 @@ test('browse page has no serious/critical a11y violations', async ({
 test('pet detail page has no serious/critical a11y violations', async ({
   page,
 }) => {
-  await page.goto('/pets')
+  await page.goto('/pets?species=%5B%22dog%22%5D')
   await expect(page.locator('h1')).toBeVisible()
   const firstCard = page.locator('a[href^="/pets/"]').first()
   await firstCard.waitFor({ state: 'visible' })
   await firstCard.click()
   await page.waitForURL(/\/pets\/[^/]+$/)
   await expect(page.locator('h1')).toBeVisible()
+  await page
+    .getByRole('region', { name: /^More .+ like / })
+    .locator('a[href^="/pets/"][aria-label]')
+    .first()
+    .waitFor({ state: 'visible' })
   await expectNoSeriousViolations(page)
 })
 

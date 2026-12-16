@@ -108,6 +108,15 @@ As a visitor I want to see pets available for adoption.
 - The pet page links to the guardian's public profile (`/users/:userId`) showing their name, city, short bio and their other available pets.
 - Email and phone are **never** shown publicly — only after a request is accepted (US-407).
 
+### US-209 · Discover similar pets from a pet's page · P1
+
+- `/pets/:petId` shows a "More {species} like {name}" section with up to 4 **available** pets of the same species, never the pet being viewed and never the signed-in viewer's own pets.
+- Ranking: same city first (trimmed, case-insensitive), then same size, then same age group; ties go to newest, then id, so the order is stable.
+- Cards match browse cards, including a working heart toggle that agrees with the rest of the app.
+- "See all {species}" opens browse on page 1 with that species filter (and its chip) on.
+- The main pet content still renders server-side on first paint; the section loads on its own, with a 4-card skeleton in the final layout and no layout shift.
+- With no similar pets the section isn't rendered at all; if the request fails, the rest of the page keeps working and the section shows an inline error with Retry.
+
 ---
 
 ## Epic 3 — Publish and manage listings
