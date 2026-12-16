@@ -8,6 +8,7 @@ import {
   fetchMyPets,
   fetchPetById,
   fetchPets,
+  fetchSimilarPets,
   updatePet,
   updatePetStatus,
 } from '~/server/api-client/endpoints/pets.endpoints'
@@ -25,6 +26,7 @@ import {
   createPetRequestSchema,
   updatePetRequestSchema,
   updatePetStatusRequestSchema,
+  similarPetsQuerySchema,
 } from '~/contracts'
 
 import { toPet } from '../model/pet.model'
@@ -49,6 +51,16 @@ export const getPetFn = createServerFn({ method: 'GET' })
     withApiErrors(async ({ data }) => {
       const dto = await fetchPetById(data.petId, forwardedHeaders())
       return toPet(dto)
+    }),
+  )
+
+export const getSimilarPetsFn = createServerFn({ method: 'GET' })
+  .inputValidator(similarPetsQuerySchema.extend({ petId: idSchema }))
+  .handler(
+    withApiErrors(async ({ data }) => {
+      const { petId, ...query } = data
+      const res = await fetchSimilarPets(petId, query, forwardedHeaders())
+      return res.items.map(toPet)
     }),
   )
 

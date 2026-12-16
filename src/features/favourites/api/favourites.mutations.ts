@@ -78,6 +78,7 @@ export function useToggleFavourite() {
     onSettled: async (_data, _error, { petId }) => {
       await queryClient.invalidateQueries({ queryKey: favouriteKeys.lists() })
       await queryClient.invalidateQueries({ queryKey: petKeys.detail(petId) })
+      await queryClient.invalidateQueries({ queryKey: petKeys.similars() })
     },
   })
 }

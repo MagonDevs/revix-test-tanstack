@@ -7,6 +7,7 @@ import {
   paginatedSchema,
   petDtoSchema,
   sessionUserDtoSchema,
+  similarPetsResponseSchema,
   uploadDtoSchema,
   userDtoSchema,
 } from '~/contracts'
@@ -24,7 +25,13 @@ import {
 import { getSession, login, register } from './auth.handlers'
 import { addFavourite, listFavourites } from './favourites.handlers'
 import { getBreeds } from './meta.handlers'
-import { createPet, getPet, listMyPets, listPets } from './pets.handlers'
+import {
+  createPet,
+  getPet,
+  listMyPets,
+  listPets,
+  listSimilarPets,
+} from './pets.handlers'
 import { createUpload } from './uploads.handlers'
 import { getUser, getUserPets } from './users.handlers'
 
@@ -134,6 +141,79 @@ describe('mock contract', () => {
     )
     expect(response.status).toBe(404)
     apiErrorBodySchema.parse(await json(response))
+  })
+
+  it('GET /pets/:petId/similar matches similarPetsResponseSchema', async () => {
+    const pet = [...db.pets.values()].find((p) => p.status === 'available')!
+    const request = requestFor(null, `http://x/api/v1/pets/${pet.id}/similar`)
+    const response = listSimilarPets({ request, params: { petId: pet.id } })
+    expect(response.status).toBe(200)
+    const body = similarPetsResponseSchema.parse(await json(response))
+    expect(body.items.length).toBeLessThanOrEqual(4)
+    for (const item of body.items) {
+      expect(item.id).not.toBe(pet.id)
+      expect(item.species).toBe(pet.species)
+      expect(item.status).toBe('available')
+    }
+  })
+
+  it('GET /pets/:petId/similar (unknown pet) matches apiErrorBodySchema 404', async () => {
+    const petId = '00000000-0000-4000-8000-000000000000'
+    const request = requestFor(null, `http://x/api/v1/pets/${petId}/similar`)
+    const response = await call(() =>
+      listSimilarPets({ request, params: { petId } }),
+    )
+    expect(response.status).toBe(404)
+    apiErrorBodySchema.parse(await json(response))
+  })
+
+  it('GET /pets/:petId/similar (withdrawn) is 404 to others, 200 to its guardian', async () => {
+    const pet = [...db.pets.values()].find((p) => p.status === 'withdrawn')!
+    const url = `http://x/api/v1/pets/${pet.id}/similar`
+    const anonymous = await call(() =>
+      listSimilarPets({
+        request: requestFor(null, url),
+        params: { petId: pet.id },
+      }),
+    )
+    expect(anonymous.status).toBe(404)
+    apiErrorBodySchema.parse(await json(anonymous))
+
+    const guardian = listSimilarPets({
+      request: requestFor(pet.guardianId, url),
+      params: { petId: pet.id },
+    })
+    expect(guardian.status).toBe(200)
+    const body = similarPetsResponseSchema.parse(await json(guardian))
+    expect(body.items.every((p) => p.guardian.id !== pet.guardianId)).toBe(true)
+  })
+
+  it.each(['0', '13', 'abc'])(
+    'GET /pets/:petId/similar?limit=%s matches apiErrorBodySchema 400 with details.limit',
+    async (limit) => {
+      const pet = [...db.pets.values()].find((p) => p.status === 'available')!
+      const request = requestFor(
+        null,
+        `http://x/api/v1/pets/${pet.id}/similar?limit=${limit}`,
+      )
+      const response = await call(() =>
+        listSimilarPets({ request, params: { petId: pet.id } }),
+      )
+      expect(response.status).toBe(400)
+      const body = apiErrorBodySchema.parse(await json(response))
+      expect(body.error.code).toBe('validation_error')
+      expect(body.error.details?.map((d) => d.field)).toContain('limit')
+    },
+  )
+
+  it('GET /pets/:petId/similar (bad uuid) matches apiErrorBodySchema 400 with details.petId', async () => {
+    const request = requestFor(null, 'http://x/api/v1/pets/nope/similar')
+    const response = await call(() =>
+      listSimilarPets({ request, params: { petId: 'nope' } }),
+    )
+    expect(response.status).toBe(400)
+    const body = apiErrorBodySchema.parse(await json(response))
+    expect(body.error.details?.map((d) => d.field)).toContain('petId')
   })
 
   it('GET /me/pets matches paginated ownedPetDto shape (petDtoSchema superset)', async () => {

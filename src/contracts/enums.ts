@@ -34,3 +34,13 @@ export const AGE_GROUP_MONTHS: Record<AgeGroup, [number, number]> = {
   adult: [24, 95],
   senior: [96, 360],
 }
+
+export function ageGroupOf(ageMonths: number): AgeGroup {
+  for (const [group, [min, max]] of Object.entries(AGE_GROUP_MONTHS) as [
+    AgeGroup,
+    [number, number],
+  ][]) {
+    if (ageMonths >= min && ageMonths <= max) return group
+  }
+  return 'senior'
+}

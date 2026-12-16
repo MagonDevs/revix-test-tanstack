@@ -46,6 +46,7 @@ import { Route as ApiV1AdoptionRequestsRequestIdStatusRouteImport } from './rout
 import { Route as ApiV1MeFavouritesIndexRouteImport } from './routes/api/v1/me.favourites.index'
 import { Route as ApiV1MeFavouritesPetIdRouteImport } from './routes/api/v1/me.favourites.$petId'
 import { Route as ApiV1PetsPetIdAdoptionRequestsRouteImport } from './routes/api/v1/pets.$petId.adoption-requests'
+import { Route as ApiV1PetsPetIdSimilarRouteImport } from './routes/api/v1/pets.$petId.similar'
 import { Route as ApiV1PetsPetIdStatusRouteImport } from './routes/api/v1/pets.$petId.status'
 import { Route as ApiV1UploadsUploadIdRawRouteImport } from './routes/api/v1/uploads.$uploadId.raw'
 import { Route as ApiV1UsersUserIdPetsRouteImport } from './routes/api/v1/users.$userId.pets'
@@ -244,6 +245,11 @@ const ApiV1PetsPetIdAdoptionRequestsRoute =
     path: '/adoption-requests',
     getParentRoute: () => ApiV1PetsPetIdRoute,
   } as any)
+const ApiV1PetsPetIdSimilarRoute = ApiV1PetsPetIdSimilarRouteImport.update({
+  id: '/similar',
+  path: '/similar',
+  getParentRoute: () => ApiV1PetsPetIdRoute,
+} as any)
 const ApiV1PetsPetIdStatusRoute = ApiV1PetsPetIdStatusRouteImport.update({
   id: '/status',
   path: '/status',
@@ -295,6 +301,7 @@ export interface FileRoutesByFullPath {
   '/api/v1/adoption-requests/$requestId/status': typeof ApiV1AdoptionRequestsRequestIdStatusRoute
   '/api/v1/me/favourites/$petId': typeof ApiV1MeFavouritesPetIdRoute
   '/api/v1/pets/$petId/adoption-requests': typeof ApiV1PetsPetIdAdoptionRequestsRoute
+  '/api/v1/pets/$petId/similar': typeof ApiV1PetsPetIdSimilarRoute
   '/api/v1/pets/$petId/status': typeof ApiV1PetsPetIdStatusRoute
   '/api/v1/uploads/$uploadId/raw': typeof ApiV1UploadsUploadIdRawRoute
   '/api/v1/users/$userId/pets': typeof ApiV1UsersUserIdPetsRoute
@@ -335,6 +342,7 @@ export interface FileRoutesByTo {
   '/api/v1/adoption-requests/$requestId/status': typeof ApiV1AdoptionRequestsRequestIdStatusRoute
   '/api/v1/me/favourites/$petId': typeof ApiV1MeFavouritesPetIdRoute
   '/api/v1/pets/$petId/adoption-requests': typeof ApiV1PetsPetIdAdoptionRequestsRoute
+  '/api/v1/pets/$petId/similar': typeof ApiV1PetsPetIdSimilarRoute
   '/api/v1/pets/$petId/status': typeof ApiV1PetsPetIdStatusRoute
   '/api/v1/uploads/$uploadId/raw': typeof ApiV1UploadsUploadIdRawRoute
   '/api/v1/users/$userId/pets': typeof ApiV1UsersUserIdPetsRoute
@@ -378,6 +386,7 @@ export interface FileRoutesById {
   '/api/v1/adoption-requests/$requestId/status': typeof ApiV1AdoptionRequestsRequestIdStatusRoute
   '/api/v1/me/favourites/$petId': typeof ApiV1MeFavouritesPetIdRoute
   '/api/v1/pets/$petId/adoption-requests': typeof ApiV1PetsPetIdAdoptionRequestsRoute
+  '/api/v1/pets/$petId/similar': typeof ApiV1PetsPetIdSimilarRoute
   '/api/v1/pets/$petId/status': typeof ApiV1PetsPetIdStatusRoute
   '/api/v1/uploads/$uploadId/raw': typeof ApiV1UploadsUploadIdRawRoute
   '/api/v1/users/$userId/pets': typeof ApiV1UsersUserIdPetsRoute
@@ -420,6 +429,7 @@ export interface FileRouteTypes {
     | '/api/v1/adoption-requests/$requestId/status'
     | '/api/v1/me/favourites/$petId'
     | '/api/v1/pets/$petId/adoption-requests'
+    | '/api/v1/pets/$petId/similar'
     | '/api/v1/pets/$petId/status'
     | '/api/v1/uploads/$uploadId/raw'
     | '/api/v1/users/$userId/pets'
@@ -460,6 +470,7 @@ export interface FileRouteTypes {
     | '/api/v1/adoption-requests/$requestId/status'
     | '/api/v1/me/favourites/$petId'
     | '/api/v1/pets/$petId/adoption-requests'
+    | '/api/v1/pets/$petId/similar'
     | '/api/v1/pets/$petId/status'
     | '/api/v1/uploads/$uploadId/raw'
     | '/api/v1/users/$userId/pets'
@@ -502,6 +513,7 @@ export interface FileRouteTypes {
     | '/api/v1/adoption-requests/$requestId/status'
     | '/api/v1/me/favourites/$petId'
     | '/api/v1/pets/$petId/adoption-requests'
+    | '/api/v1/pets/$petId/similar'
     | '/api/v1/pets/$petId/status'
     | '/api/v1/uploads/$uploadId/raw'
     | '/api/v1/users/$userId/pets'
@@ -798,6 +810,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiV1PetsPetIdAdoptionRequestsRouteImport
       parentRoute: typeof ApiV1PetsPetIdRoute
     }
+    '/api/v1/pets/$petId/similar': {
+      id: '/api/v1/pets/$petId/similar'
+      path: '/similar'
+      fullPath: '/api/v1/pets/$petId/similar'
+      preLoaderRoute: typeof ApiV1PetsPetIdSimilarRouteImport
+      parentRoute: typeof ApiV1PetsPetIdRoute
+    }
     '/api/v1/pets/$petId/status': {
       id: '/api/v1/pets/$petId/status'
       path: '/status'
@@ -882,11 +901,13 @@ const ApiV1AdoptionRequestsRequestIdRouteWithChildren =
 
 interface ApiV1PetsPetIdRouteChildren {
   ApiV1PetsPetIdAdoptionRequestsRoute: typeof ApiV1PetsPetIdAdoptionRequestsRoute
+  ApiV1PetsPetIdSimilarRoute: typeof ApiV1PetsPetIdSimilarRoute
   ApiV1PetsPetIdStatusRoute: typeof ApiV1PetsPetIdStatusRoute
 }
 
 const ApiV1PetsPetIdRouteChildren: ApiV1PetsPetIdRouteChildren = {
   ApiV1PetsPetIdAdoptionRequestsRoute: ApiV1PetsPetIdAdoptionRequestsRoute,
+  ApiV1PetsPetIdSimilarRoute: ApiV1PetsPetIdSimilarRoute,
   ApiV1PetsPetIdStatusRoute: ApiV1PetsPetIdStatusRoute,
 }
 

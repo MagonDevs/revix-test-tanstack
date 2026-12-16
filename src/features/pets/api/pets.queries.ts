@@ -4,6 +4,7 @@ import {
   getMyPetsFn,
   getPetFn,
   getPetsFn,
+  getSimilarPetsFn,
   getUserFn,
   getUserPetsFn,
 } from './pets.serverfns'
@@ -16,6 +17,9 @@ export const petKeys = {
   list: (query: PetListQuery) => [...petKeys.lists(), query] as const,
   details: () => [...petKeys.all, 'detail'] as const,
   detail: (petId: string) => [...petKeys.details(), petId] as const,
+  similars: () => [...petKeys.all, 'similar'] as const,
+  similar: (petId: string, limit: number) =>
+    [...petKeys.similars(), petId, { limit }] as const,
   byUser: (userId: string, query: { page?: number; perPage?: number }) =>
     [...petKeys.all, 'byUser', userId, query] as const,
   mine: () => [...petKeys.all, 'mine'] as const,
@@ -37,6 +41,15 @@ export const petDetailQuery = (petId: string) =>
   queryOptions({
     queryKey: petKeys.detail(petId),
     queryFn: () => getPetFn({ data: { petId } }),
+  })
+
+export const similarPetsQuery = (
+  petId: string,
+  { limit = 4 }: { limit?: number } = {},
+) =>
+  queryOptions({
+    queryKey: petKeys.similar(petId, limit),
+    queryFn: () => getSimilarPetsFn({ data: { petId, limit } }),
   })
 
 export const userPetsQuery = (

@@ -290,10 +290,11 @@ Order in the array is meaningful: index 0 is the cover.
 
 ### 3.3 Pets — public
 
-| Method | Path           | Auth     | Returns              |
-| ------ | -------------- | -------- | -------------------- |
-| GET    | `/pets`        | optional | `200 Paginated<Pet>` |
-| GET    | `/pets/:petId` | optional | `200 Pet`            |
+| Method | Path                   | Auth     | Returns                |
+| ------ | ---------------------- | -------- | ---------------------- |
+| GET    | `/pets`                | optional | `200 Paginated<Pet>`   |
+| GET    | `/pets/:petId`         | optional | `200 Pet`              |
+| GET    | `/pets/:petId/similar` | optional | `200 { items: Pet[] }` |
 
 **GET /pets** query parameters:
 
@@ -312,6 +313,20 @@ Order in the array is meaningful: index 0 is the cover.
 Different params AND together; repeated values of one param OR together. Public browse returns only `available` and `reserved` — never `adopted` or `withdrawn` (US-201).
 
 **GET /pets/:petId** — visible to anyone if `available`/`reserved`; visible to the guardian in any status; `404` otherwise.
+
+**GET /pets/:petId/similar** — up to `limit` pets similar to the source pet (US-209).
+
+| Param   | In    | Type     | Default | Notes                                      |
+| ------- | ----- | -------- | ------- | ------------------------------------------ |
+| `petId` | path  | uuid     | —       | `400` with `details.petId` if not uuid     |
+| `limit` | query | int 1–12 | `4`     | `400` with `details.limit` if out of range |
+
+Selection rules (the mock and adopta-api must return the same ids in the same order):
+
+1. The source pet uses the same visibility rule as `GET /pets/:petId`; otherwise `404 not_found`.
+2. Candidates: `status = available`, same `species` as the source, not the source itself, and not owned by the signed-in viewer (anonymous viewers may see any guardian's pets).
+3. Score: `+3` same city (trimmed, case-insensitive), `+2` same `size`, `+1` same age group (the source's `ageGroup` month range).
+4. Order by score desc, then `createdAt` desc, then `id` desc; take the first `limit`. `items` may be empty.
 
 ### 3.4 Pets — owned
 

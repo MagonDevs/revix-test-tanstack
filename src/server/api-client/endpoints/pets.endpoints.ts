@@ -5,6 +5,8 @@ import {
   paginatedSchema,
   petDtoSchema,
   type PetListQuery,
+  type SimilarPetsQuery,
+  similarPetsResponseSchema,
   type UpdatePetRequest,
   type UpdatePetStatusRequest,
 } from '~/contracts'
@@ -22,6 +24,19 @@ export function fetchPets(query: PetListQuery, headers?: HeadersInit) {
 
 export function fetchPetById(petId: string, headers?: HeadersInit) {
   return apiRequest({ path: `/pets/${petId}`, schema: petDtoSchema, headers })
+}
+
+export function fetchSimilarPets(
+  petId: string,
+  query: SimilarPetsQuery,
+  headers?: HeadersInit,
+) {
+  return apiRequest({
+    path: `/pets/${petId}/similar`,
+    query,
+    schema: similarPetsResponseSchema,
+    headers,
+  })
 }
 
 export function fetchMyPets(query: MyPetsQuery, headers?: HeadersInit) {

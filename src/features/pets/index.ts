@@ -2,6 +2,7 @@ export {
   petKeys,
   petListQuery,
   petDetailQuery,
+  similarPetsQuery,
   userPetsQuery,
   myPetsQuery,
   userKeys,

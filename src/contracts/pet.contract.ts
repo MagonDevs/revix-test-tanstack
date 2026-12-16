@@ -105,3 +105,13 @@ export const myPetsQuerySchema = z.object({
   sort: petSortSchema.default('newest'),
 })
 export type MyPetsQuery = z.infer<typeof myPetsQuerySchema>
+
+export const similarPetsQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(12).default(4),
+})
+export type SimilarPetsQuery = z.infer<typeof similarPetsQuerySchema>
+
+export const similarPetsResponseSchema = z.object({
+  items: z.array(petDtoSchema),
+})
+export type SimilarPetsResponse = z.infer<typeof similarPetsResponseSchema>

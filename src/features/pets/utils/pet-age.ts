@@ -1,13 +1,7 @@
-import { AGE_GROUP_MONTHS, type AgeGroup } from '~/contracts'
+import { ageGroupOf, type AgeGroup } from '~/contracts'
 
 export function toAgeGroup(ageMonths: number): AgeGroup {
-  for (const [group, [min, max]] of Object.entries(AGE_GROUP_MONTHS) as [
-    AgeGroup,
-    [number, number],
-  ][]) {
-    if (ageMonths >= min && ageMonths <= max) return group
-  }
-  return 'senior'
+  return ageGroupOf(ageMonths)
 }
 
 export function formatAge(ageMonths: number): string {

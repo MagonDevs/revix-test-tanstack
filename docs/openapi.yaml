@@ -291,6 +291,43 @@ paths:
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
 
+  /pets/{petId}/similar:
+    get:
+      tags: [pets]
+      summary: Pets similar to this one
+      description: >
+        Available pets of the same species, excluding the source pet and the viewer's own
+        pets. Scored +3 same city (trimmed, case-insensitive), +2 same size, +1 same age group;
+        ordered by score desc, createdAt desc, id desc. The source pet follows the same
+        visibility rule as GET /pets/{petId}.
+      security:
+        - sessionCookie: []
+        - {}
+      parameters:
+        - $ref: "#/components/parameters/petId"
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 12, default: 4 }
+      responses:
+        "200":
+          description: Up to `limit` similar pets; may be empty.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Pet" }
+        "400":
+          description: Invalid petId or limit (validation_error with details.petId / details.limit)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
   /pets/{petId}/status:
     patch:
       tags: [pets]

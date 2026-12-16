@@ -2,15 +2,18 @@ import { ApiError } from '~/server/api-client/api-error'
 
 import {
   AGE_GROUP_MONTHS,
+  ageGroupOf,
   createPetRequestSchema,
+  idSchema,
   myPetsQuerySchema,
   petListQuerySchema,
+  similarPetsQuerySchema,
   updatePetRequestSchema,
   updatePetStatusRequestSchema,
 } from '~/contracts'
 
 import { requireAuth } from '../auth-guard'
-import { toOwnedPetDto, toPetDto } from '../mappers'
+import { ageMonthsInGroup, toOwnedPetDto, toPetDto } from '../mappers'
 import { paginate } from '../pagination'
 import { currentUser } from '../session'
 import {
@@ -109,6 +112,93 @@ export function getPet(ctx: {
   if (!visible) throw ApiError.create(404, 'not_found', 'Pet not found.')
 
   return jsonResponse(toPetDto(pet, viewer?.id ?? null))
+}
+
+function compareDesc(a: string, b: string): number {
+  if (a === b) return 0
+  return a < b ? 1 : -1
+}
+
+function normaliseCity(city: string): string {
+  return city.trim().toLowerCase()
+}
+
+export function rankSimilarPets(
+  source: StoredPet,
+  candidates: Iterable<StoredPet>,
+  options: { limit: number; viewerId: string | null },
+): StoredPet[] {
+  const sourceCity = normaliseCity(source.city)
+  const sourceAgeGroup = ageGroupOf(source.ageMonths)
+
+  return [...candidates]
+    .filter(
+      (p) =>
+        p.status === 'available' &&
+        p.species === source.species &&
+        p.id !== source.id &&
+        (options.viewerId === null || p.guardianId !== options.viewerId),
+    )
+    .map((pet) => ({
+      pet,
+      score:
+        (normaliseCity(pet.city) === sourceCity ? 3 : 0) +
+        (pet.size === source.size ? 2 : 0) +
+        (ageMonthsInGroup(pet.ageMonths, sourceAgeGroup) ? 1 : 0),
+    }))
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        compareDesc(a.pet.createdAt, b.pet.createdAt) ||
+        compareDesc(a.pet.id, b.pet.id),
+    )
+    .slice(0, options.limit)
+    .map(({ pet }) => pet)
+}
+
+export function listSimilarPets(ctx: {
+  request: Request
+  params: { petId: string }
+}): Response {
+  const url = new URL(ctx.request.url)
+  const details: FieldError[] = []
+
+  const petId = idSchema.safeParse(ctx.params.petId)
+  if (!petId.success)
+    details.push({ field: 'petId', message: 'Must be a valid UUID.' })
+
+  const query = similarPetsQuerySchema.safeParse({
+    limit: url.searchParams.get('limit') ?? undefined,
+  })
+  if (!query.success)
+    details.push({
+      field: 'limit',
+      message: query.error.issues[0]?.message ?? 'Invalid limit.',
+    })
+
+  if (!petId.success || !query.success)
+    throw ApiError.create(
+      400,
+      'validation_error',
+      'The request could not be validated.',
+      details,
+    )
+
+  const viewer = currentUser(ctx.request)
+  const viewerId = viewer?.id ?? null
+  const source = db.pets.get(petId.data)
+  if (!source) throw ApiError.create(404, 'not_found', 'Pet not found.')
+
+  const visible =
+    PUBLICLY_LISTED.includes(source.status) || viewerId === source.guardianId
+  if (!visible) throw ApiError.create(404, 'not_found', 'Pet not found.')
+
+  const items = rankSimilarPets(source, db.pets.values(), {
+    limit: query.data.limit,
+    viewerId,
+  })
+
+  return jsonResponse({ items: items.map((p) => toPetDto(p, viewerId)) })
 }
 
 export function listMyPets(ctx: { request: Request }): Response {
