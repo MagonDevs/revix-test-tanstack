@@ -3,6 +3,8 @@ import { Input } from '~/shared/ui/input'
 import { MonoLabel } from '~/shared/ui/mono-label'
 import { Select } from '~/shared/ui/select'
 
+import { SPECIES_LABELS } from '../utils/species-labels'
+
 import type { PetSearch } from '../schemas/pet-search.schema'
 import type { AgeGroup, Sex, Size, Species } from '~/contracts'
 
@@ -54,13 +56,13 @@ export function PetFilters({ value, onChange }: PetFiltersProps) {
             className="flex items-center gap-2 text-sm text-ink capitalize"
           >
             <Checkbox
-              aria-label={species}
+              aria-label={SPECIES_LABELS[species].singular}
               checked={value.species?.includes(species) ?? false}
               onCheckedChange={() =>
                 onChange({ species: toggle(value.species, species) })
               }
             />
-            {species}
+            {SPECIES_LABELS[species].singular}
           </label>
         ))}
       </div>

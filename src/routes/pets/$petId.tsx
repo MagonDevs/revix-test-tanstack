@@ -11,6 +11,8 @@ import {
   PetRequestCta,
   PetStatusStamp,
   PetTraits,
+  SimilarPets,
+  similarPetsQuery,
 } from '~/features/pets'
 
 import { AppFooter } from '~/shared/components/app-footer'
@@ -19,8 +21,10 @@ import { Button } from '~/shared/ui/button'
 import { parseApiError } from '~/shared/lib/api-error'
 
 export const Route = createFileRoute('/pets/$petId')({
-  loader: ({ context, params }) =>
-    context.queryClient.ensureQueryData(petDetailQuery(params.petId)),
+  loader: ({ context, params }) => {
+    void context.queryClient.prefetchQuery(similarPetsQuery(params.petId))
+    return context.queryClient.ensureQueryData(petDetailQuery(params.petId))
+  },
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: 'Pet · Adopta' }] }
     const description = loaderData.description.slice(0, 160)
@@ -121,6 +125,8 @@ function PetDetailPage() {
             </div>
           </div>
         </div>
+
+        <SimilarPets pet={pet} />
       </main>
 
       <div className="fixed inset-x-0 bottom-0 flex items-center gap-3 border-t border-hairline bg-surface p-4 lg:hidden">
